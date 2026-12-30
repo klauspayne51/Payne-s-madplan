@@ -71,6 +71,9 @@ footer{text-align:center;padding:20px;color:#777;font-size:12px}
 <section class="card">
 <h2>🛒 Indkøbsliste</h2>
 <p class="small">Sæt kryds, når varen er købt.</p>
+  <div class="actions">
+<button onclick="generateShoppingList()">Lav indkøbsliste fra madplan</button>
+  </div>
 <div id="shopping"></div>
 <div class="actions">
 <input id="newItem" placeholder="Tilføj vare">
@@ -119,15 +122,36 @@ const initial=[
 ];
 
 let meals=initial.map(x=>({name:x[1],price:x[2]}));
-let items=[
-["Mælk",20],["Æg",25],["Brød",25],
-["Kartofler",25],["Ris",20],["Pasta",20],
-["Hakket oksekød",90],["Kylling",100],
-["Grøntsager",65],["Salat",20],
-["Burgerboller",25],["Ost",35],
-["Tomatsovs",20],["Fløde",20]
-].map(x=>({name:x[0],price:x[1],done:false}));
-
+let items=[]
+const recipes = {
+  "Kylling i karry med ris": [
+    ["Kylling",900,"g",100],
+    ["Ris",300,"g",12],
+    ["Løg",1,"stk",3],
+    ["Madlavningsfløde",2,"dl",12],
+    ["Karry",1,"spsk",3]
+  ],
+  "Pasta med kødsovs": [
+    ["Hakket oksekød",500,"g",45],
+    ["Pasta",400,"g",16],
+    ["Hakkede tomater",2,"dåser",12],
+    ["Løg",1,"stk",3]
+  ],
+  "Hjemmelavede burgere": [
+    ["Hakket oksekød",750,"g",68],
+    ["Burgerboller",5,"stk",25],
+    ["Ost",5,"skiver",12],
+    ["Salat",1,"stk",12],
+    ["Tomater",2,"stk",8]
+  ],
+  "Lasagne med salat": [
+    ["Hakket oksekød",700,"g",63],
+    ["Lasagneplader",250,"g",12],
+    ["Hakkede tomater",2,"dåser",12],
+    ["Revet ost",150,"g",15],
+    ["Salat",1,"stk",12]
+  ]
+};
 let custom=[];
 let week=initial.map(x=>x[1]);
 
@@ -181,6 +205,48 @@ document.getElementById("customMeals").innerHTML=custom.map((x,i)=>
 <button class="danger" onclick="custom.splice(${i},1);save()">Slet</button></div>`
 ).join("");
 }
+  function generateShoppingList(){
+  let list = {};
+
+  week.forEach((meal,index)=>{
+    if(index===1 || index===3) return;
+
+    if(!recipes[meal]) return;
+
+    let factor = index<4 ? 1 : 5/3;
+
+    recipes[meal].forEach(item=>{
+      let name=item[0];
+      let quantity=item[1]*factor;
+      let unit=item[2];
+      let price=item[3]*factor;
+
+      let key=name+"|"+unit;
+
+      if(!list[key]){
+        list[key]={
+          name:name,
+          quantity:0,
+          unit:unit,
+          price:0,
+          done:false
+        };
+      }
+
+      list[key].quantity+=quantity;
+      list[key].price+=price;
+    });
+  });
+
+  items=Object.values(list).map(x=>({
+    name:x.name+" – "+x.quantity.toFixed(0)+" "+x.unit,
+    price:Math.round(x.price),
+    done:false
+  }));
+
+  save();
+  alert("Indkøbslisten er lavet ud fra de opskrifter, der findes.");
+  }
 function addItem(){
 let el=document.getElementById("newItem");
 if(!el.value.trim())return;
