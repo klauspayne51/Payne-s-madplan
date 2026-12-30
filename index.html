@@ -210,6 +210,38 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./service-worker.js");
   });
 }
+    function newWeek() {
+  if (!confirm("Vil du lave en ny madplan for næste uge?")) return;
+
+  const meals = [
+    "Kylling med ris og karrysauce",
+    "Pasta med kødsovs",
+    "Hakkebøf med kartofler",
+    "Kyllingeburger",
+    "Lasagne",
+    "Frikadeller med kartofler",
+    "Schnitzel med tilbehør",
+    "Pasta carbonara",
+    "Pita med kylling",
+    "Pizza",
+    "Mørbrad med champignonsauce",
+    "Kylling med pesto og pasta"
+  ];
+
+  const shuffled = meals.sort(() => Math.random() - 0.5);
+
+  const days = [
+    "Mandag", "Tirsdag", "Onsdag",
+    "Torsdag", "Fredag", "Lørdag", "Søndag"
+  ];
+
+  days.forEach((day, i) => {
+    const field = document.querySelector(`[data-day="${day}"]`);
+    if (field) field.value = shuffled[i];
+  });
+
+  alert("Din nye madplan er klar!");
+}
 </script>
 </body>
 </html>
