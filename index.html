@@ -210,38 +210,54 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./service-worker.js");
   });
 }
-    function newWeek() {
+    
+function newWeek() {
   if (!confirm("Vil du lave en ny madplan for næste uge?")) return;
 
-  const meals = [
-    "Kylling med ris og karrysauce",
+  const choices = [
+    "Kylling i karry med ris",
     "Pasta med kødsovs",
-    "Hakkebøf med kartofler",
+    "Hakkebøf med bearnaisesauce",
     "Kyllingeburger",
-    "Lasagne",
+    "Lasagne med salat",
     "Frikadeller med kartofler",
-    "Schnitzel med tilbehør",
+    "Schnitzel med kartofler",
     "Pasta carbonara",
     "Pita med kylling",
     "Pizza",
     "Mørbrad med champignonsauce",
-    "Kylling med pesto og pasta"
+    "Kylling med pesto og pasta",
+    "Stegt flæsk med persillesovs",
+    "Bolognese",
+    "Kylling med ovnkartofler",
+    "Nuggets med kartofler",
+    "Tomatpasta",
+    "Kyllingesandwich"
   ];
 
-  const shuffled = meals.sort(() => Math.random() - 0.5);
+  const available = choices.filter(
+    meal => !week.includes(meal)
+  );
 
-  const days = [
-    "Mandag", "Tirsdag", "Onsdag",
-    "Torsdag", "Fredag", "Lørdag", "Søndag"
+  available.sort(() => Math.random() - 0.5);
+
+  const selected = available.slice(0, 5);
+
+  week = [
+    selected[0],
+    "Rester fra mandag + grøntsager",
+    selected[1],
+    "Rester fra onsdag + salat",
+    selected[2],
+    selected[3],
+    selected[4]
   ];
 
-  days.forEach((day, i) => {
-    const field = document.querySelector(`[data-day="${day}"]`);
-    if (field) field.value = shuffled[i];
-  });
+  save();
 
   alert("Din nye madplan er klar!");
 }
+
 </script>
 </body>
 </html>
