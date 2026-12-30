@@ -123,6 +123,7 @@ const initial=[
 
 let meals=initial.map(x=>({name:x[1],price:x[2]}));
 let items=[]
+
 const recipes = {
   "Kylling i karry med ris": [
     ["Kylling",900,"g",100],
@@ -144,14 +145,112 @@ const recipes = {
     ["Salat",1,"stk",12],
     ["Tomater",2,"stk",8]
   ],
+  "Kyllingeburger": [
+    ["Kylling",600,"g",65],
+    ["Burgerboller",3,"stk",15],
+    ["Salat",1,"stk",12],
+    ["Tomater",2,"stk",8],
+    ["Dressing",1,"glas",15]
+  ],
   "Lasagne med salat": [
     ["Hakket oksekød",700,"g",63],
     ["Lasagneplader",250,"g",12],
     ["Hakkede tomater",2,"dåser",12],
     ["Revet ost",150,"g",15],
     ["Salat",1,"stk",12]
+  ],
+  "Hakkebøf med bearnaisesauce": [
+    ["Hakket oksekød",500,"g",45],
+    ["Kartofler",900,"g",15],
+    ["Bearnaisesauce",1,"pakke",15],
+    ["Løg",1,"stk",3]
+  ],
+  "Frikadeller med kartofler": [
+    ["Hakket svinekød",500,"g",40],
+    ["Æg",1,"stk",3],
+    ["Mælk",1,"dl",2],
+    ["Rasp",50,"g",3],
+    ["Kartofler",900,"g",15]
+  ],
+  "Schnitzel med kartofler": [
+    ["Schnitzler",3,"stk",60],
+    ["Kartofler",900,"g",15],
+    ["Ærter",300,"g",12],
+    ["Smør",50,"g",5]
+  ],
+  "Pasta carbonara": [
+    ["Pasta",400,"g",16],
+    ["Bacon",200,"g",20],
+    ["Æg",3,"stk",9],
+    ["Parmesan",75,"g",15],
+    ["Madlavningsfløde",1,"dl",6]
+  ],
+  "Pita med kylling": [
+    ["Kylling",600,"g",65],
+    ["Pitabrød",3,"stk",12],
+    ["Salat",1,"stk",12],
+    ["Agurk",1,"stk",8],
+    ["Dressing",1,"glas",15]
+  ],
+  "Pizza": [
+    ["Pizzadej",2,"stk",20],
+    ["Tomatsauce",1,"glas",10],
+    ["Revet ost",200,"g",20],
+    ["Skinke",150,"g",15]
+  ],
+  "Mørbrad med champignonsauce": [
+    ["Svinemørbrad",600,"g",60],
+    ["Champignon",250,"g",15],
+    ["Madlavningsfløde",2,"dl",12],
+    ["Kartofler",900,"g",15],
+    ["Løg",1,"stk",3]
+  ],
+  "Kylling med pesto og pasta": [
+    ["Kylling",600,"g",65],
+    ["Pasta",400,"g",16],
+    ["Pesto",1,"glas",15],
+    ["Revet ost",100,"g",10]
+  ],
+  "Stegt flæsk med persillesovs": [
+    ["Stegeflæsk",600,"g",60],
+    ["Kartofler",900,"g",15],
+    ["Mælk",3,"dl",6],
+    ["Persille",1,"bundt",10]
+  ],
+  "Bolognese": [
+    ["Hakket oksekød",500,"g",45],
+    ["Pasta",400,"g",16],
+    ["Hakkede tomater",2,"dåser",12],
+    ["Løg",1,"stk",3],
+    ["Gulerødder",2,"stk",4]
+  ],
+  "Kylling med ovnkartofler": [
+    ["Kylling",900,"g",100],
+    ["Kartofler",900,"g",15],
+    ["Gulerødder",3,"stk",6],
+    ["Olie",2,"spsk",2]
+  ],
+  "Nuggets med kartofler": [
+    ["Kyllingenuggets",450,"g",30],
+    ["Kartofler",900,"g",15],
+    ["Agurk",1,"stk",8],
+    ["Gulerødder",3,"stk",6]
+  ],
+  "Tomatpasta": [
+    ["Pasta",400,"g",16],
+    ["Hakkede tomater",2,"dåser",12],
+    ["Løg",1,"stk",3],
+    ["Revet ost",100,"g",10]
+  ],
+  "Kyllingesandwich": [
+    ["Kylling",450,"g",50],
+    ["Brød",1,"pakke",20],
+    ["Salat",1,"stk",12],
+    ["Tomater",2,"stk",8],
+    ["Dressing",1,"glas",15]
   ]
 };
+
 let custom=[];
 let week=initial.map(x=>x[1]);
 
