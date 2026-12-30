@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#244b3b">
+<title>Paynes Madplan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f2;color:#26352d}
+header{background:#244b3b;color:white;padding:25px 18px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0;color:#dce9df}
+main{max-width:750px;margin:auto;padding:15px}
+.card{background:white;border-radius:14px;padding:17px;margin-bottom:15px;box-shadow:0 2px 8px #0000000c}
+h2{font-size:19px;margin:0 0 13px;color:#244b3b}
+.day{border-bottom:1px solid #eee;padding:12px 0}
+.day:last-child{border:0}
+.day strong{display:block;margin-bottom:7px}
+input,select,button{font:inherit}
+input,select{padding:10px;border:1px solid #ccc;border-radius:8px;max-width:100%}
+.meal{width:100%;margin-top:5px}
+button{border:0;border-radius:9px;padding:11px 15px;background:#244b3b;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e5eee7;color:#244b3b}
+button.danger{background:#a94336}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0}
+.small{font-size:13px;color:#66746a}
+.progress{height:12px;background:#e6e9e5;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:#4b9565;width:0%}
+.check{padding:9px 0;border-bottom:1px solid #eee}
+.check label{display:flex;gap:10px;align-items:center}
+.check input{width:20px;height:20px}
+.done{text-decoration:line-through;color:#999}
+.price{font-weight:bold;color:#244b3b}
+footer{text-align:center;padding:20px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🍽️ Paynes Madplan</h1>
+<p>Familiens madplan og indkøb samlet ét sted</p>
+</header>
+<main>
+<section class="card">
+<h2>💰 Ugens budget</h2>
+<div class="row">
+<span>Budget</span>
+<strong>1.000 kr.</strong>
+</div>
+<div class="row">
+<span>Forventet indkøb</span>
+<strong id="total">0 kr.</strong>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p class="small" id="budgetText">Du har 1.000 kr. tilbage.</p>
+</section>
+
+<section class="card">
+<h2>📅 Ugens madplan</h2>
+<p class="small">Mandag–torsdag: 3 voksne. Fredag–søndag: 5 voksne.</p>
+<div id="days"></div>
+<div class="actions">
+<button onclick="save()">Gem madplan</button>
+<button class="secondary" onclick="resetPlan()">Nulstil uge</button>
+</div>
+</section>
+
+<section class="card">
+<h2>🛒 Indkøbsliste</h2>
+<p class="small">Sæt kryds, når varen er købt.</p>
+<div id="shopping"></div>
+<div class="actions">
+<input id="newItem" placeholder="Tilføj vare">
+<button onclick="addItem()">Tilføj</button>
+</div>
+<div class="row">
+<strong>Indkøb i alt</strong>
+<strong id="shopTotal">0 kr.</strong>
+</div>
+<div class="small">Vælg butik til dine indkøb:</div>
+<select id="store" onchange="save()">
+<option>Netto</option>
+<option>Lidl</option>
+<option>Løvbjerg</option>
+</select>
+</section>
+
+<section class="card">
+<h2>🍳 Tilføj din egen ret</h2>
+<input id="newMeal" placeholder="Navn på retten" style="width:100%">
+<div class="actions">
+<button onclick="addMeal()">Tilføj ret</button>
+</div>
+<div id="customMeals"></div>
+</section>
+
+<section class="card">
+<h2>📋 Ugens overblik</h2>
+<p>Hverdage: 3 voksne</p>
+<p>Weekend: 5 voksne</p>
+<p>Budget: 1.000 kr.</p>
+<p class="small">Madplanen gemmes på din telefon.</p>
+</section>
+</main>
+<footer>Paynes Madplan · Version 1.0</footer>
+
+<script>
+const initial=[
+["Mandag","Kylling i karry med ris",100],
+["Tirsdag","Rester fra mandag + grøntsager",25],
+["Onsdag","Pasta med kødsovs",100],
+["Torsdag","Rester fra onsdag + salat",25],
+["Fredag","Hjemmelavede burgere",180],
+["Lørdag","Kylling med ovnkartofler",220],
+["Søndag","Lasagne med salat",180]
+];
+
+let meals=initial.map(x=>({name:x[1],price:x[2]}));
+let items=[
+["Mælk",20],["Æg",25],["Brød",25],
+["Kartofler",25],["Ris",20],["Pasta",20],
+["Hakket oksekød",90],["Kylling",100],
+["Grøntsager",65],["Salat",20],
+["Burgerboller",25],["Ost",35],
+["Tomatsovs",20],["Fløde",20]
+].map(x=>({name:x[0],price:x[1],done:false}));
+
+let custom=[];
+let week=initial.map(x=>x[1]);
+
+function load(){
+try{
+let d=JSON.parse(localStorage.getItem("paynes"));
+if(d){
+week=d.week||week;
+items=d.items||items;
+custom=d.custom||[];
+document.getElementById("store").value=d.store||"Netto";
+}
+}catch(e){}
+render();
+}
+function save(){
+localStorage.setItem("paynes",JSON.stringify({
+week,items,custom,
+store:document.getElementById("store").value
+}));
+render();
+}
+function render(){
+document.getElementById("days").innerHTML=initial.map((d,i)=>`
+<div class="day">
+<strong>${d[0]} · ${i<4?3:5} voksne</strong>
+<input class="meal" value="${escapeHtml(week[i])}"
+onchange="week[${i}]=this.value;save()">
+</div>`).join("");
+
+document.getElementById("shopping").innerHTML=items.map((x,i)=>`
+<div class="check">
+<label>
+<input type="checkbox" ${x.done?"checked":""}
+onchange="items[${i}].done=this.checked;save()">
+<span class="${x.done?"done":""}">${escapeHtml(x.name)}</span>
+<span class="price">${x.price} kr.</span>
+</label>
+</div>`).join("");
+
+let total=items.reduce((s,x)=>s+x.price,0);
+document.getElementById("total").textContent=total+" kr.";
+document.getElementById("shopTotal").textContent=total+" kr.";
+document.getElementById("bar").style.width=Math.min(100,total/10)+"%";
+document.getElementById("budgetText").textContent=
+total<=1000?"Du har "+(1000-total)+" kr. tilbage.":
+"Du overskrider budgettet med "+(total-1000)+" kr.";
+
+document.getElementById("customMeals").innerHTML=custom.map((x,i)=>
+`<div class="row">${escapeHtml(x)}
+<button class="danger" onclick="custom.splice(${i},1);save()">Slet</button></div>`
+).join("");
+}
+function addItem(){
+let el=document.getElementById("newItem");
+if(!el.value.trim())return;
+items.push({name:el.value.trim(),price:0,done:false});
+el.value="";save();
+}
+function addMeal(){
+let el=document.getElementById("newMeal");
+if(!el.value.trim())return;
+custom.push(el.value.trim());el.value="";save();
+}
+function resetPlan(){
+if(!confirm("Vil du nulstille madplanen?"))return;
+week=initial.map(x=>x[1]);
+save();
+}
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+load();
+</script>
+</body>
+</html>
