@@ -127,9 +127,21 @@
   const gammelRender = render;
   render = function () { gammelRender(); vis(); };
 
+  const DOEGN = 24 * 60 * 60 * 1000;
+  let tider = {};
+  try { tider = JSON.parse(localStorage.getItem("paynes-pristid")) || {}; } catch (e) {}
+
   knap.onclick = async () => {
-    const navne = [...new Set(items.filter(x => !x.done).map(vareNavn))];
-    if (!navne.length) return alert("Der er ingen varer at søge på.");
+    const alle = [...new Set(items.filter(x => !x.done).map(vareNavn))];
+    if (!alle.length) return alert("Der er ingen varer at søge på.");
+
+    // Søg kun efter varer, vi ikke har hentet det seneste døgn
+    const navne = alle.filter(n => !priser[n] || !(Date.now() - tider[n] < DOEGN));
+    if (!navne.length) {
+      render();
+      status.textContent += " Priserne er under et døgn gamle, så der er ikke brugt nye kald.";
+      return;
+    }
 
     let kode = localStorage.getItem("paynes-kode") || prompt("Familiekode:");
     if (!kode) return;
@@ -137,19 +149,27 @@
     knap.disabled = true;
     status.textContent = "Søger...";
     try {
-      for (let i = 0; i < navne.length; i += 20) {
+      // Små portioner, så det hentede gemmes, selv om kvoten løber tør undervejs
+      for (let i = 0; i < navne.length; i += 5) {
         const q = new URLSearchParams();
-        navne.slice(i, i + 20).forEach(n => q.append("q", n));
+        navne.slice(i, i + 5).forEach(n => q.append("q", n));
         const svar = await fetch("/api/prej/search?" + q, { headers: { "X-Kode": kode } });
-        const data = await svar.json();
+        const data = await svar.json().catch(() => {
+          throw new Error("Serveren svarede " + svar.status + " på " + location.host);
+        });
         if (svar.status === 401) localStorage.removeItem("paynes-kode");
         if (!svar.ok) throw new Error(data.error);
         localStorage.setItem("paynes-kode", kode);
-        data.varer.forEach(v => priser[v.term] = v.butikker);
+        data.varer.forEach(v => {
+          priser[v.term] = v.butikker;
+          tider[v.term] = Date.now();
+        });
+        localStorage.setItem("paynes-priser", JSON.stringify(priser));
+        localStorage.setItem("paynes-pristid", JSON.stringify(tider));
       }
-      localStorage.setItem("paynes-priser", JSON.stringify(priser));
       render();
     } catch (e) {
+      render();
       status.textContent = "Fejl: " + e.message;
     }
     knap.disabled = false;
