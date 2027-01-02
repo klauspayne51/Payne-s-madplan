@@ -1,7 +1,7 @@
 
 {
   "name": "payne-s-madplan",
-  "main": "service-worker.js",
+  "main": "worker.js",
   "compatibility_date": "2026-12-31",
   "assets": {
     "directory": ".",
