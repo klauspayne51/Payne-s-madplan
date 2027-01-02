@@ -28,7 +28,8 @@ export default {
     if (url.pathname !== "/api/prej/search") return env.ASSETS.fetch(request);
 
     const fejl = (tekst, status) => Response.json({ error: tekst }, { status });
-    if (!env.PREJ_API_KEY || !env.APP_KODE) return fejl("PREJ_API_KEY eller APP_KODE mangler", 500);
+  const mangler = ["PREJ_API_KEY", "APP_KODE"].filter(n => !env[n]);
+if (mangler.length) return fejl("Mangler: " + mangler.join(" og "), 500);
     if (request.headers.get("X-Kode") !== env.APP_KODE) return fejl("Forkert familiekode", 401);
 
     const terms = url.searchParams.getAll("q");
