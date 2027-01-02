@@ -1,4 +1,4 @@
-const KAEDER = ["rema1000", "netto", "bilka"];
+const KAEDER = ["rema1000", "netto", "bilka", "lidl", "lovbjerg"];
 
 // Finder de 3 billigste match i hver butik
 function vaelg(term, products) {
