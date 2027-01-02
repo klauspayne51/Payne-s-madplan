@@ -1,5 +1,8 @@
 const KAEDER = ["rema1000", "netto", "bilka", "lidl", "lovbjerg"];
 
+// Varer, der nævner søgeordet uden at være den vare, vi leder efter
+const FRASORTER = /foder|hundemad|kattemad|vådmad|cesar|pedigree|whiskas|sheba|felix|babymad|mdr\b|chips|snack|suppe/;
+
 // Finder de 3 billigste match i hver butik
 function vaelg(term, products) {
   const ord = term.toLowerCase().split(/\s+/);
@@ -7,6 +10,11 @@ function vaelg(term, products) {
   for (const p of products) {
     const navn = p.name.toLowerCase().split(/[^a-zæøå0-9]+/);
     if (!ord.every(o => navn.includes(o))) continue;
+    const lille = p.name.toLowerCase();
+    if (FRASORTER.test(lille)) continue;
+    // "Ret med kartofler" og lange ingredienslister er ikke råvaren
+    const hoved = lille.split(/ med | m\. /)[0].split(/[^a-zæøå0-9]+/);
+    if (!ord.every(o => hoved.includes(o)) || lille.split(", ").length > 2) continue;
     for (const pris of p.prices || []) {
       if (!ud[pris.chain_slug] || typeof pris.price !== "number") continue;
       ud[pris.chain_slug].push({
