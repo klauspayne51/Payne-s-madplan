@@ -17,7 +17,7 @@ function vaelg(term, products) {
     }
   }
   for (const k of KAEDER) {
-    ud[k] = ud[k].sort((a, b) => a.pris - b.pris).slice(0, 3);
+    ud[k] = ud[k].sort((a, b) => a.pris - b.pris).slice(0, 15);
   }
   return ud;
 }
