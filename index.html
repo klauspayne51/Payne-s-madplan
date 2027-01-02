@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="da">
 <head>
@@ -369,9 +368,17 @@ function generateShoppingList(){
 
   let list = {};
 
-  week.forEach((meal,index)=>{
-    if(index===1 || index===3) return;
-    if(!recipes[meal]) return;
+  const missing = [];
+
+  week.forEach((text,index)=>{
+    const wanted = text.trim().toLowerCase();
+    if(!wanted || wanted.startsWith("rester")) return;
+
+    const meal = Object.keys(recipes).find(r=>r.toLowerCase()===wanted);
+    if(!meal){
+      missing.push(text.trim());
+      return;
+    }
 
     const factor = index<4 ? 1 : 5/3;
 
@@ -389,7 +396,10 @@ function generateShoppingList(){
     });
   });
 
-  items=Object.values(list).map(x=>{
+  const manualItems = items.filter(isManual);
+  const bought = new Set(items.filter(x=>x.done).map(x=>x.name));
+
+  const generated=Object.values(list).map(x=>{
     const pack=packages[x.name];
 
     if(!pack){
@@ -412,14 +422,27 @@ function generateShoppingList(){
     };
   });
 
+  generated.forEach(x=>{ x.done = bought.has(x.name); });
+  items = generated.concat(manualItems);
+
   save();
-  alert("Indkøbslisten med hele pakker er klar!");
+
+  let message = "Indkøbslisten med hele pakker er klar!";
+  if(missing.length){
+    message += "\n\nIngen opskrift på: " + missing.join(", ") +
+      ". Tilføj selv varerne.";
+  }
+  alert(message);
 }
 
+// Egne varer. Ældre gemte varer har intet mærke, men har prisen 0.
+function isManual(x){
+return x.manual || x.price===0;
+}
 function addItem(){
 let el=document.getElementById("newItem");
 if(!el.value.trim())return;
-items.push({name:el.value.trim(),price:0,done:false});
+items.push({name:el.value.trim(),price:0,done:false,manual:true});
 el.value="";save();
 }
 function addMeal(){
@@ -487,6 +510,9 @@ function newWeek() {
     selected[3],
     selected[4]
   ];
+
+  // Ny uge: behold kun egne varer, der ikke er købt
+  items = items.filter(x=>isManual(x) && !x.done);
 
   save();
 
