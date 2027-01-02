@@ -49,7 +49,7 @@
           return { butik, ...f, ...p, ialt: p.antal * f.pris };
         })
         .sort((a, b) => b.sikker - a.sikker || a.ialt - b.ialt)[0])
-      .sort((a, b) => b.sikker - a.sikker || a.ialt - b.ialt);
+     .sort((a, b) => a.ialt - b.ialt);
   }
 
   function tekst(alle, valg, iButik) {
