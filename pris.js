@@ -1,5 +1,5 @@
 (() => {
-  const butikker = { rema1000: "Rema 1000", netto: "Netto", bilka: "Bilka" };
+  const butikker = { rema1000: "Rema 1000", netto: "Netto", bilka: "Bilka", lidl: "Lidl", lovbjerg: "Løvbjerg" };
   const liste = document.getElementById("shopping");
   const knap = document.createElement("button");
   knap.textContent = "Find billigste priser";
