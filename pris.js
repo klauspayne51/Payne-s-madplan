@@ -16,7 +16,7 @@
     dl: ["ml", 100], l: ["ml", 1000], liter: ["ml", 1000], spsk: ["ml", 15], stk: ["stk", 1] };
 
   function maal(tekst) {
-    const m = String(tekst).toLowerCase()
+    const m = String(tekst).toLowerCase().replace(/\.(?=\d{3}(?!\d))/g, "")
       .match(/(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|dl|liter|l|spsk|stk)(?![a-zæøå])/);
     if (!m) return null;
     const [enhed, faktor] = enheder[m[3]];
