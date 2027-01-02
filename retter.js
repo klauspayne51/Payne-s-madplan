@@ -25,13 +25,35 @@
   }
 
   // Holder opskrifterne i takt med listen over egne retter
+  const original = { ...recipes };
+  const aabne = new Set();
   function synk() {
     Object.keys(recipes).forEach(n => { if (!indbyggede.has(n)) delete recipes[n]; });
+    indbyggede.forEach(n => { recipes[n] = egne[n] || original[n]; });
     custom.forEach(n => { if (egne[n] && !indbyggede.has(n)) recipes[n] = egne[n]; });
   }
+  const gammelListe = generateShoppingList;
+  generateShoppingList = function () {
+    synk();
+    const gemt = { ...recipes };
+    Object.keys(recipes).forEach(n => { recipes[n] = recipes[n].filter(x => x[1] > 0); });
+    gammelListe();
+    Object.assign(recipes, gemt);
+    render();
+  };
   const gammelRender = render;
 
-  // Viser under hver dag, hvor meget der skal bruges
+  function gem() {
+    localStorage.setItem("paynes-retter", JSON.stringify(egne));
+    synk();
+    // Opdater en allerede lavet indkøbsliste (og dermed prisen) uden besked
+    if (!items.some(x => !isManual(x))) return render();
+    const besked = globalThis.alert;
+    globalThis.alert = () => {};
+    try { generateShoppingList(); } finally { globalThis.alert = besked; }
+  }
+
+  // Viser ingredienser under hver dag, og mængderne kan rettes
   function visDage() {
     document.querySelectorAll("#days .day").forEach((dag, i) => {
       const ret = Object.keys(recipes)
@@ -40,10 +62,33 @@
       const faktor = i < 4 ? 1 : 5 / 3;
       const boks = document.createElement("details");
       boks.className = "small";
-      boks.innerHTML = "<summary>Ingredienser og mængder</summary>" +
-        recipes[ret].map(([navn, antal, enhed]) =>
-          `${escapeHtml(navn)}: ${(Math.round(antal * faktor * 10) / 10).toLocaleString("da-DK")} ${enhed}`
-        ).join("<br>");
+      boks.open = aabne.has(i);
+      boks.ontoggle = () => boks.open ? aabne.add(i) : aabne.delete(i);
+      boks.innerHTML = "<summary>Ingredienser og mængder</summary><p>Ret mængden til 3 voksne.</p>";
+
+      recipes[ret].forEach(([navn, antal, enhed], j) => {
+        const raekke = document.createElement("div");
+        raekke.className = "row";
+        const denneDag = (Math.round(antal * faktor * 10) / 10).toLocaleString("da-DK");
+        raekke.innerHTML = `<span>${escapeHtml(navn)}</span><span>` +
+          `<input type="number" min="0" step="any" value="${antal}" style="width:85px"> ${enhed}` +
+          (faktor === 1 ? "" : ` (denne dag: ${denneDag})`) + "</span>";
+        raekke.querySelector("input").onchange = e => {
+          const tal = Number(e.target.value);
+          if (e.target.value === "" || !(tal >= 0)) return render();
+          egne[ret] = recipes[ret].map((x, k) => k === j ? [x[0], tal, x[2]] : [...x]);
+          gem();
+        };
+        boks.append(raekke);
+      });
+
+      if (indbyggede.has(ret) && egne[ret]) {
+        const knap = document.createElement("button");
+        knap.className = "secondary";
+        knap.textContent = "Brug oprindelige mængder";
+        knap.onclick = () => { delete egne[ret]; gem(); };
+        boks.append(knap);
+      }
       dag.append(boks);
     });
   }
