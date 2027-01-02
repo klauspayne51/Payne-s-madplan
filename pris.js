@@ -28,7 +28,17 @@
         localStorage.setItem("paynes-kode", kode);
         varer.push(...data.varer);
       }
+      const billigst = v => {
+        const bud = Object.entries(butikker)
+          .filter(([k]) => v.butikker[k].length)
+          .map(([k, navn]) => ({ navn, pris: v.butikker[k][0].pris }));
+        if (!bud.length) return "Ingen pris fundet";
+        const min = Math.min(...bud.map(b => b.pris));
+        return "Billigst: " + bud.filter(b => b.pris === min).map(b => b.navn).join(" og ") +
+          " (" + (min / 100).toFixed(2).replace(".", ",") + " kr.)";
+      };
       resultat.innerHTML = varer.map(v => `<div class="check"><strong>${escapeHtml(v.term)}</strong>` +
+        `<div class="price">${billigst(v)}</div>` +
         Object.entries(butikker).map(([k, navn]) => {
           const fund = v.butikker[k].map(f =>
             `${escapeHtml(f.navn)} ${escapeHtml(f.maengde)}: ${(f.pris / 100).toFixed(2).replace(".", ",")} kr.`);
