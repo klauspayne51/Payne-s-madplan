@@ -15,7 +15,7 @@ export default {
           { status: 400 }
         );
       }
-async fetch(request, env) {
+
       if (!env.PREJ_API_KEY) {
         return Response.json(
           { error: "PREJ_API_KEY mangler" },
