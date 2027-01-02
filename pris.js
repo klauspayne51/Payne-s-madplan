@@ -42,7 +42,7 @@
     const v = priser[vareNavn(vare)];
     if (!v) return [];
     return Object.entries(butikker)
-      .filter(([k]) => v[k].length)
+      .filter(([k]) => v[k] && v[k].length)
       .map(([k, butik]) => v[k]
         .map(f => {
           const p = pakker(vare, f);
@@ -52,21 +52,43 @@
       .sort((a, b) => b.sikker - a.sikker || a.ialt - b.ialt);
   }
 
-  function tekst(alle) {
+  function tekst(alle, valg, iButik) {
     if (!alle.length) return "Ingen pris fundet";
     const b = alle[0];
-    return `<b>Billigst: ${b.butik}, ${b.antal} × ${kr(b.pris)} = ${kr(b.ialt)}</b><br>` +
+    const titel = !valg ? "Billigst: " + b.butik
+      : iButik ? b.butik
+      : `Ikke fundet i ${valg}, regnet fra ${b.butik}`;
+    return `<b>${titel}, ${b.antal} × ${kr(b.pris)} = ${kr(b.ialt)}</b><br>` +
       `${escapeHtml(b.navn)} ${escapeHtml(b.maengde)}` +
       (b.sikker ? "" : "<br>Tjek mængden: regnet som 1 pakke") +
       (alle.length > 1 ? "<br>" + alle.slice(1).map(x => `${x.butik}: ${kr(x.ialt)}`).join(" · ") : "");
   }
 
   // Viser billigste butik under hver vare og regner totalen ud fra de fundne priser
+  const vaelger = document.getElementById("store");
+  vaelger.innerHTML = '<option value="">Billigste butik pr. vare</option>' +
+    Object.values(butikker).map(b => `<option value="${b}">Alt i ${b}</option>`).join("");
+  vaelger.value = localStorage.getItem("paynes-butik") || "";
+  vaelger.hidden = false;
+  vaelger.onchange = () => {
+    localStorage.setItem("paynes-butik", vaelger.value);
+    render();
+  };
+
   function vis() {
+    const valg = vaelger.value;
+    let billigstIalt = 0, mangler = 0;
     let total = 0, skoen = 0, uden = 0, fundet = 0;
     const raekker = liste.querySelectorAll(".check");
     items.forEach((vare, i) => {
       const alle = bud(vare);
+      // Flyt den valgte butik forrest. Mangler varen dér, bruges den billigste
+      const billigste = alle[0];
+      const j = alle.findIndex(b => b.butik === valg);
+      if (j > 0) alle.unshift(...alle.splice(j, 1));
+      const iButik = !valg || (alle.length && alle[0].butik === valg);
+      if (!iButik) mangler++;
+      billigstIalt += billigste ? billigste.ialt : (vare.price || 0) * 100;
       if (alle.length) {
         fundet++;
         total += alle[0].ialt;
@@ -80,7 +102,7 @@
       if (priser[vareNavn(vare)]) {
         const linje = document.createElement("div");
         linje.className = "small";
-        linje.innerHTML = tekst(alle);
+        linje.innerHTML = tekst(alle, valg, iButik);
         raekker[i].append(linje);
       }
     });
@@ -95,6 +117,12 @@
       : "Du overskrider budgettet med " + kr(total - 100000) + ".");
     status.textContent = `Totalen: ${fundet} varer med fundne priser, ` +
       `${skoen} med skønspris og ${uden} uden pris.`;
+    if (valg) {
+      const forskel = total - billigstIalt;
+      status.textContent += ` ${mangler} varer er ikke fundet i ${valg}. ` +
+        (forskel > 0 ? `Det koster ${kr(forskel)} mere end billigste pris pr. vare.`
+          : "Samme pris som billigste pris pr. vare.");
+    }
   }
   const gammelRender = render;
   render = function () { gammelRender(); vis(); };
