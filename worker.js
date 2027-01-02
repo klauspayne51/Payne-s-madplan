@@ -1,51 +1,52 @@
+const KAEDER = ["rema1000", "netto", "bilka"];
+
+// Finder de 3 billigste match i hver butik
+function vaelg(term, products) {
+  const ord = term.toLowerCase().split(/\s+/);
+  const ud = Object.fromEntries(KAEDER.map(k => [k, []]));
+  for (const p of products) {
+    const navn = p.name.toLowerCase().split(/[^a-zæøå0-9]+/);
+    if (!ord.every(o => navn.includes(o))) continue;
+    for (const pris of p.prices || []) {
+      if (!ud[pris.chain_slug] || typeof pris.price !== "number") continue;
+      ud[pris.chain_slug].push({
+        navn: p.name,
+        maengde: pris.quantity_label || p.quantity_label || "",
+        pris: pris.price // i øre
+      });
+    }
+  }
+  for (const k of KAEDER) {
+    ud[k] = ud[k].sort((a, b) => a.pris - b.pris).slice(0, 3);
+  }
+  return ud;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname !== "/api/prej/search") return env.ASSETS.fetch(request);
 
-    if (url.pathname === "/api/prej/search") {
-      if (request.method !== "GET") {
-        return new Response("Method not allowed", { status: 405 });
-      }
+    const fejl = (tekst, status) => Response.json({ error: tekst }, { status });
+    if (!env.PREJ_API_KEY || !env.APP_KODE) return fejl("PREJ_API_KEY eller APP_KODE mangler", 500);
+    if (request.headers.get("X-Kode") !== env.APP_KODE) return fejl("Forkert familiekode", 401);
 
-      const terms = url.searchParams.getAll("q");
+    const terms = url.searchParams.getAll("q");
+    if (terms.length < 1 || terms.length > 20) return fejl("Angiv mellem 1 og 20 varer", 400);
 
-      if (terms.length < 1 || terms.length > 20) {
-        return Response.json(
-          { error: "Angiv mellem 1 og 20 varer" },
-          { status: 400 }
-        );
-      }
-
-      if (!env.PREJ_API_KEY) {
-        return Response.json(
-          { error: "PREJ_API_KEY mangler" },
-          { status: 500 }
-        );
-      }
-
-      const apiUrl = new URL(
-        "https://api.prej.app/v1/products/search-batch"
-      );
-
-      terms.forEach(term => apiUrl.searchParams.append("q", term));
-      apiUrl.searchParams.set("grocery", "1");
-      apiUrl.searchParams.set("exclude_border_trade", "1");
-      apiUrl.searchParams.set("limit", "5");
-
-      const response = await fetch(apiUrl, {
-        headers: {
-          Authorization: `Bearer ${env.PREJ_API_KEY}`
-        }
+    const varer = [];
+    for (const term of terms) {
+      const api = new URL("https://api.prej.app/v1/products");
+      api.searchParams.set("q", term);
+      api.searchParams.set("grocery", "1");
+      api.searchParams.set("limit", "100");
+      const svar = await fetch(api, {
+        headers: { Authorization: `Bearer ${env.PREJ_API_KEY}` }
       });
-
-      return new Response(response.body, {
-        status: response.status,
-        headers: {
-          "Content-Type": "application/json"
-        }
-      });
+      if (!svar.ok) return fejl("Prej svarede med fejl " + svar.status, 502);
+      const data = await svar.json();
+      varer.push({ term, butikker: vaelg(term, data.products || []) });
     }
-
-    return env.ASSETS.fetch(request);
+    return Response.json({ varer });
   }
 };
