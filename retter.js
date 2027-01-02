@@ -30,7 +30,24 @@
     custom.forEach(n => { if (egne[n] && !indbyggede.has(n)) recipes[n] = egne[n]; });
   }
   const gammelRender = render;
-  render = function () { synk(); gammelRender(); };
+
+  // Viser under hver dag, hvor meget der skal bruges
+  function visDage() {
+    document.querySelectorAll("#days .day").forEach((dag, i) => {
+      const ret = Object.keys(recipes)
+        .find(r => r.toLowerCase() === week[i].trim().toLowerCase());
+      if (!ret) return;
+      const faktor = i < 4 ? 1 : 5 / 3;
+      const boks = document.createElement("details");
+      boks.className = "small";
+      boks.innerHTML = "<summary>Ingredienser og mængder</summary>" +
+        recipes[ret].map(([navn, antal, enhed]) =>
+          `${escapeHtml(navn)}: ${(Math.round(antal * faktor * 10) / 10).toLocaleString("da-DK")} ${enhed}`
+        ).join("<br>");
+      dag.append(boks);
+    });
+  }
+  render = function () { synk(); gammelRender(); visDage(); };
 
   addMeal = function () {
     const el = document.getElementById("newMeal");
